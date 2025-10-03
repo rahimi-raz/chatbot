@@ -1,0 +1,15 @@
+.apienv/*
+*.log
+models/hub
+*.conf
+*.vscode/*
+*.env
+__pycache__/
+*.ipynb_checkpoints/
+hub/
+*.json
+*.xlsx
+**/__pycache__/
+config/
+output/
+

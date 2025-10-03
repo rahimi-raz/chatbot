@@ -1,0 +1,49 @@
+services:
+  flask_app:
+    build: .
+    image: chatbotapi:latest
+    restart: always
+    working_dir: /chatbot
+    volumes:
+      - ../:/chatbot
+      - /opt/oracle/instantclient_11_2/:/opt/oracle/instantclient_11_2/
+    ports:
+      - "5000:5000"
+    env_file:
+      - ../chatbot.env
+    environment:
+      - ORACLE_HOME=/opt/oracle
+      - LD_LIBRARY_PATH=/opt/oracle:$LD_LIBRARY_PATH
+    depends_on:
+      - redis
+    networks:
+      - chatbot
+    # command: ["gunicorn", "-w", "2", "-b", "0.0.0.0:5000", "runserver:app", "--timeout", "1000", "--preload"]
+    command: ["gunicorn", "-w", "2", "-b", "0.0.0.0:5000", "runserver:app", "--timeout", "1000", "--preload", "--access-logfile", "logs/guc-access.log", "--error-logfile", "logs/guc-error.log"]
+  redis:
+    image: artifact.efarda.ir/docker/redislabs/redisearch:2.8.8 
+    ports:
+      - "6379:6379"
+    env_file:
+      - ../chatbot.env
+    command: ["redis-server", "--loadmodule", "/usr/lib/redis/modules/redisearch.so", "--loadmodule /usr/lib/redis/modules/rejson.so"]
+    networks:
+      - chatbot
+
+  # fluent-bit:
+  #   image: artifact.efarda.ir/docker/fluent/fluent-bit:2.0
+  #   ports:
+  #     - "24224:24224"  # Fluent Bit HTTP input
+  #     - "2020:2020"  # Fluent Bit HTTP server (metrics)
+  #   volumes:
+  #     - ./fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf
+  #     - ./fluent-bit-parsers.conf:/fluent-bit/etc/fluent-bit-parsers.conf
+  #     - ./logs:/gunicorn-logs
+  #   networks:
+  #     - chatbot
+    
+
+networks:
+  chatbot:
+    # external: true
+    driver: bridge
